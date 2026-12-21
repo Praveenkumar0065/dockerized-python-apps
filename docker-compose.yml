@@ -1,0 +1,33 @@
+services:
+  prime-app:
+    build:
+      context: .
+      dockerfile: prime_app/Dockerfile
+    container_name: prime-number-app
+    ports:
+      - "${PRIME_APP_PORT:-5001}:5001"
+    environment:
+      - PORT=5001
+    networks:
+      - flask-apps-net
+    restart: unless-stopped
+
+  guessing-app:
+    build:
+      context: .
+      dockerfile: guessing_app/Dockerfile
+    container_name: number-guessing-app
+    ports:
+      - "${GUESSING_APP_PORT:-5002}:5002"
+    environment:
+      - PORT=5002
+      - GUESSING_SECRET_KEY=${GUESSING_SECRET_KEY:-change-me-in-production}
+      - GUESSING_MIN=${GUESSING_MIN:-1}
+      - GUESSING_MAX=${GUESSING_MAX:-100}
+    networks:
+      - flask-apps-net
+    restart: unless-stopped
+
+networks:
+  flask-apps-net:
+    driver: bridge
